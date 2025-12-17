@@ -108,6 +108,7 @@ export const tickets = pgTable("tickets", {
   buttonId: text("button_id"),
   ticketNumber: integer("ticket_number").notNull(),
   status: text("status").default("open").notNull(),
+  claimedBy: text("claimed_by"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   closedAt: timestamp("closed_at"),
 });
