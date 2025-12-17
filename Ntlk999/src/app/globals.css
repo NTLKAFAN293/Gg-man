@@ -1,0 +1,177 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: linear-gradient(135deg, #1E1F22 0%, #2B2D31 50%, #1E1F22 100%);
+  background-attachment: fixed;
+  color: white;
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+  min-height: 100vh;
+  direction: rtl;
+}
+
+@layer components {
+  .card {
+    @apply bg-discord-surface rounded-xl p-6 shadow-discord border border-discord-border/30;
+    @apply transition-all duration-300 hover:shadow-discord-lg hover:border-discord-blurple/30;
+  }
+
+  .card-hover {
+    @apply hover:bg-discord-elevated hover:scale-[1.02] hover:-translate-y-1;
+  }
+
+  .btn {
+    @apply px-6 py-3 rounded-lg font-semibold transition-all duration-200;
+    @apply focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-discord-bg;
+    @apply disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply transform active:scale-95;
+  }
+
+  .btn-primary {
+    @apply btn bg-discord-blurple text-white;
+    @apply hover:bg-discord-blurple-hover hover:shadow-glow;
+    @apply focus:ring-discord-blurple;
+  }
+
+  .btn-secondary {
+    @apply btn bg-discord-elevated text-white border border-discord-border;
+    @apply hover:bg-discord-hover hover:border-discord-text-subtle;
+    @apply focus:ring-discord-border;
+  }
+
+  .btn-danger {
+    @apply btn bg-discord-red text-white;
+    @apply hover:bg-discord-red-hover;
+    @apply focus:ring-discord-red;
+  }
+
+  .btn-success {
+    @apply btn bg-discord-green text-white;
+    @apply hover:bg-discord-green-hover;
+    @apply focus:ring-discord-green;
+  }
+
+  .input {
+    @apply w-full bg-discord-bg text-white px-4 py-3 rounded-lg;
+    @apply border-2 border-discord-border/50 transition-all duration-200;
+    @apply focus:border-discord-blurple focus:outline-none focus:ring-0;
+    @apply placeholder:text-discord-text-subtle;
+  }
+
+  .input-lg {
+    @apply input text-xl py-4 text-center tracking-[0.5em] font-mono;
+  }
+
+  .label {
+    @apply block text-sm font-medium text-discord-text-muted mb-2;
+  }
+
+  .toggle {
+    @apply relative inline-flex h-7 w-14 items-center rounded-full cursor-pointer;
+    @apply transition-colors duration-300 ease-in-out;
+  }
+
+  .toggle-active {
+    @apply bg-discord-green;
+  }
+
+  .toggle-inactive {
+    @apply bg-discord-border;
+  }
+
+  .toggle-knob {
+    @apply inline-block h-5 w-5 transform rounded-full bg-white shadow-lg;
+    @apply transition-transform duration-300 ease-in-out;
+  }
+
+  .badge {
+    @apply inline-flex items-center px-3 py-1 rounded-full text-xs font-medium;
+  }
+
+  .badge-primary {
+    @apply badge bg-discord-blurple/20 text-discord-blurple;
+  }
+
+  .badge-success {
+    @apply badge bg-discord-green/20 text-discord-green;
+  }
+
+  .badge-warning {
+    @apply badge bg-discord-yellow/20 text-discord-yellow;
+  }
+
+  .skeleton {
+    @apply bg-discord-elevated rounded animate-pulse;
+  }
+
+  .glass {
+    @apply bg-discord-surface/80 backdrop-blur-xl border border-white/10;
+  }
+}
+
+.step-indicator {
+  @apply flex items-center justify-center gap-3 mb-8;
+}
+
+.step-dot {
+  @apply w-3 h-3 rounded-full transition-all duration-300;
+}
+
+.step-dot.active {
+  @apply bg-discord-blurple scale-125 shadow-glow;
+}
+
+.step-dot.inactive {
+  @apply bg-discord-border;
+}
+
+.step-line {
+  @apply w-12 h-0.5 bg-discord-border transition-colors duration-300;
+}
+
+.step-line.active {
+  @apply bg-discord-blurple;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1E1F22;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #3F4147;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #5865F2;
+}
+
+::selection {
+  background: rgba(88, 101, 242, 0.3);
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.float-animation {
+  animation: float 3s ease-in-out infinite;
+}
