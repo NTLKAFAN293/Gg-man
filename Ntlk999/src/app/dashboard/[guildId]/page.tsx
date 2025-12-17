@@ -306,8 +306,8 @@ function Toggle({ active, onChange }: { active: boolean; onChange: (v: boolean) 
       onClick={() => onChange(!active)}
     >
       <span
-        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-          active ? "translate-x-6" : "translate-x-1"
+        className={`absolute h-5 w-5 rounded-full bg-white transition-all duration-300 shadow-lg ${
+          active ? "ltr:translate-x-7 rtl:-translate-x-7 right-1" : "left-1"
         }`}
       />
     </button>
