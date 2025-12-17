@@ -1,3 +1,10 @@
 {
-  "/page": "app/page.js"
+  "/dashboard/page": "app/dashboard/page.js",
+  "/dashboard/[guildId]/page": "app/dashboard/[guildId]/page.js",
+  "/api/auth/send-code/route": "app/api/auth/send-code/route.js",
+  "/api/user/guilds/route": "app/api/user/guilds/route.js",
+  "/page": "app/page.js",
+  "/api/auth/verify/route": "app/api/auth/verify/route.js",
+  "/api/guild/[guildId]/route": "app/api/guild/[guildId]/route.js",
+  "/api/guild/[guildId]/command/[commandId]/route": "app/api/guild/[guildId]/command/[commandId]/route.js"
 }

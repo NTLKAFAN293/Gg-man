@@ -70,3 +70,44 @@ export const protectionSettings = pgTable("protection_settings", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
+
+export const ticketPanels = pgTable("ticket_panels", {
+  id: text("id").primaryKey(),
+  guildId: text("guild_id").references(() => guilds.id).notNull(),
+  name: text("name").notNull(),
+  embedTitle: text("embed_title").notNull(),
+  embedDescription: text("embed_description"),
+  embedColor: text("embed_color").default("#5865F2"),
+  embedImage: text("embed_image"),
+  embedThumbnail: text("embed_thumbnail"),
+  welcomeMessage: text("welcome_message").default("مرحباً! سيتم الرد عليك قريباً."),
+  supportRoleId: text("support_role_id"),
+  messageId: text("message_id"),
+  channelId: text("channel_id"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const ticketButtons = pgTable("ticket_buttons", {
+  id: text("id").primaryKey(),
+  panelId: text("panel_id").references(() => ticketPanels.id).notNull(),
+  label: text("label").notNull(),
+  emoji: text("emoji"),
+  categoryId: text("category_id").notNull(),
+  style: text("style").default("Primary"),
+  order: integer("order").default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const tickets = pgTable("tickets", {
+  id: text("id").primaryKey(),
+  guildId: text("guild_id").references(() => guilds.id).notNull(),
+  panelId: text("panel_id").references(() => ticketPanels.id).notNull(),
+  channelId: text("channel_id").notNull(),
+  userId: text("user_id").notNull(),
+  buttonId: text("button_id"),
+  ticketNumber: integer("ticket_number").notNull(),
+  status: text("status").default("open").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  closedAt: timestamp("closed_at"),
+});
