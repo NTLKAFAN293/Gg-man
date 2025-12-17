@@ -195,6 +195,15 @@ async function getGuildData(guildId: string, discordId: string) {
       .map((c) => ({ id: c.id, name: c.name }))
       .sort((a, b) => a.name.localeCompare(b.name));
 
+    const categories = guild.channels.cache
+      .filter((c) => c.type === 4)
+      .map((c) => ({ id: c.id, name: c.name }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+    const emojis = guild.emojis.cache
+      .map((e) => ({ id: e.id, name: e.name, animated: e.animated }))
+      .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+
     return {
       success: true,
       guild: {
@@ -203,6 +212,8 @@ async function getGuildData(guildId: string, discordId: string) {
         icon: guild.iconURL({ size: 128 }),
         roles,
         channels,
+        categories,
+        emojis,
       },
     };
   } catch (error) {

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db, sessions, users, guildConfigs, commandConfigs, protectionSettings } from "@/db";
+import { db, sessions, users, guildConfigs, commandConfigs, protectionSettings, ticketPanels, ticketButtons } from "@/db";
 import { eq, gt, and } from "drizzle-orm";
 import { cookies } from "next/headers";
 
@@ -56,6 +56,19 @@ export async function GET(
       where: eq(protectionSettings.guildId, guildId),
     });
 
+    const panels = await db.query.ticketPanels.findMany({
+      where: eq(ticketPanels.guildId, guildId),
+    });
+
+    const panelsWithButtons = await Promise.all(
+      panels.map(async (panel) => {
+        const buttons = await db.query.ticketButtons.findMany({
+          where: eq(ticketButtons.panelId, panel.id),
+        });
+        return { ...panel, buttons };
+      })
+    );
+
     return NextResponse.json({
       success: true,
       guild: {
@@ -63,6 +76,7 @@ export async function GET(
         config,
         commands,
         protection,
+        ticketPanels: panelsWithButtons,
       },
     });
   } catch (error) {

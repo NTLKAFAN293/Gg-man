@@ -13,6 +13,28 @@ interface GuildData {
   protection: any;
   roles: any[];
   channels: any[];
+  categories: any[];
+  ticketPanels: any[];
+  emojis: any[];
+}
+
+interface TicketButton {
+  id: string;
+  label: string;
+  emoji: string;
+  categoryId: string;
+}
+
+interface PanelForm {
+  name: string;
+  embedTitle: string;
+  embedDescription: string;
+  embedColor: string;
+  embedImage: string;
+  embedThumbnail: string;
+  welcomeMessage: string;
+  supportRoleId: string;
+  buttons: TicketButton[];
 }
 
 export default function GuildPage() {
@@ -20,8 +42,20 @@ export default function GuildPage() {
   const router = useRouter();
   const [guild, setGuild] = useState<GuildData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"commands" | "protection">("commands");
+  const [activeTab, setActiveTab] = useState<"commands" | "protection" | "tickets">("commands");
   const [saving, setSaving] = useState(false);
+  const [showPanelForm, setShowPanelForm] = useState(false);
+  const [panelForm, setPanelForm] = useState<PanelForm>({
+    name: "",
+    embedTitle: "",
+    embedDescription: "",
+    embedColor: "#5865F2",
+    embedImage: "",
+    embedThumbnail: "",
+    welcomeMessage: "مرحباً! سيتم الرد عليك قريباً من فريق الدعم.",
+    supportRoleId: "",
+    buttons: [],
+  });
 
   useEffect(() => {
     fetchGuildData();
@@ -103,7 +137,7 @@ export default function GuildPage() {
           {saving && <span className="text-discord-green text-sm">جاري الحفظ...</span>}
         </div>
 
-        <div className="flex gap-4 mb-6">
+        <div className="flex gap-4 mb-6 flex-wrap">
           <button
             className={`px-6 py-2 rounded-lg font-medium transition-colors ${
               activeTab === "commands"
@@ -123,6 +157,16 @@ export default function GuildPage() {
             onClick={() => setActiveTab("protection")}
           >
             الحماية
+          </button>
+          <button
+            className={`px-6 py-2 rounded-lg font-medium transition-colors ${
+              activeTab === "tickets"
+                ? "bg-discord-blurple text-white"
+                : "bg-discord-darker text-gray-400 hover:text-white"
+            }`}
+            onClick={() => setActiveTab("tickets")}
+          >
+            🎫 تكت الدعم الفني
           </button>
         </div>
 
@@ -217,6 +261,19 @@ export default function GuildPage() {
               )}
             </div>
           </div>
+        )}
+
+        {activeTab === "tickets" && (
+          <TicketsTab
+            guild={guild}
+            showPanelForm={showPanelForm}
+            setShowPanelForm={setShowPanelForm}
+            panelForm={panelForm}
+            setPanelForm={setPanelForm}
+            onRefresh={fetchGuildData}
+            saving={saving}
+            setSaving={setSaving}
+          />
         )}
       </div>
     </div>
@@ -410,6 +467,348 @@ function UserInput({ label, values, onChange, placeholder }: any) {
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+function TicketsTab({ guild, showPanelForm, setShowPanelForm, panelForm, setPanelForm, onRefresh, saving, setSaving }: any) {
+  const params = useParams();
+
+  const addButton = () => {
+    setPanelForm({
+      ...panelForm,
+      buttons: [
+        ...panelForm.buttons,
+        { id: Date.now().toString(), label: "", emoji: "", categoryId: "" },
+      ],
+    });
+  };
+
+  const updateButton = (id: string, field: string, value: string) => {
+    setPanelForm({
+      ...panelForm,
+      buttons: panelForm.buttons.map((btn: any) =>
+        btn.id === id ? { ...btn, [field]: value } : btn
+      ),
+    });
+  };
+
+  const removeButton = (id: string) => {
+    setPanelForm({
+      ...panelForm,
+      buttons: panelForm.buttons.filter((btn: any) => btn.id !== id),
+    });
+  };
+
+  const savePanel = async () => {
+    if (!panelForm.name || !panelForm.embedTitle || panelForm.buttons.length === 0) {
+      alert("يرجى ملء جميع الحقول المطلوبة وإضافة زر واحد على الأقل");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const res = await fetch(`/api/guild/${params.guildId}/tickets`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(panelForm),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setShowPanelForm(false);
+        setPanelForm({
+          name: "",
+          embedTitle: "",
+          embedDescription: "",
+          embedColor: "#5865F2",
+          embedImage: "",
+          embedThumbnail: "",
+          welcomeMessage: "مرحباً! سيتم الرد عليك قريباً من فريق الدعم.",
+          supportRoleId: "",
+          buttons: [],
+        });
+        onRefresh();
+      } else {
+        alert(data.message || "حدث خطأ");
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const deletePanel = async (panelId: string) => {
+    if (!confirm("هل أنت متأكد من حذف هذا البانل؟")) return;
+    setSaving(true);
+    try {
+      await fetch(`/api/guild/${params.guildId}/tickets/${panelId}`, {
+        method: "DELETE",
+      });
+      onRefresh();
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <div>
+          <h2 className="text-xl font-bold">🎫 نظام التذاكر</h2>
+          <p className="text-gray-400 text-sm">أنشئ بانلات التذاكر وأدرها من هنا</p>
+        </div>
+        <button
+          className="btn-primary"
+          onClick={() => setShowPanelForm(!showPanelForm)}
+        >
+          {showPanelForm ? "إلغاء" : "+ إنشاء بانل جديد"}
+        </button>
+      </div>
+
+      {showPanelForm && (
+        <div className="card border-2 border-discord-blurple/50">
+          <h3 className="text-lg font-semibold mb-6">إنشاء بانل تذاكر جديد</h3>
+          
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium mb-2">اسم البانل *</label>
+                <input
+                  type="text"
+                  className="input"
+                  placeholder="مثال: الدعم الفني"
+                  value={panelForm.name}
+                  onChange={(e) => setPanelForm({ ...panelForm, name: e.target.value })}
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-2">عنوان الإيمبد *</label>
+                <input
+                  type="text"
+                  className="input"
+                  placeholder="مثال: تذاكر الدعم الفني"
+                  value={panelForm.embedTitle}
+                  onChange={(e) => setPanelForm({ ...panelForm, embedTitle: e.target.value })}
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-2">وصف الإيمبد</label>
+                <textarea
+                  className="input min-h-[100px]"
+                  placeholder="اكتب وصفاً للبانل..."
+                  value={panelForm.embedDescription}
+                  onChange={(e) => setPanelForm({ ...panelForm, embedDescription: e.target.value })}
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-2">لون الإيمبد</label>
+                <div className="flex gap-2">
+                  <input
+                    type="color"
+                    className="w-12 h-10 rounded cursor-pointer"
+                    value={panelForm.embedColor}
+                    onChange={(e) => setPanelForm({ ...panelForm, embedColor: e.target.value })}
+                  />
+                  <input
+                    type="text"
+                    className="input flex-1"
+                    value={panelForm.embedColor}
+                    onChange={(e) => setPanelForm({ ...panelForm, embedColor: e.target.value })}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-2">رتبة الدعم الفني *</label>
+                <select
+                  className="input"
+                  value={panelForm.supportRoleId}
+                  onChange={(e) => setPanelForm({ ...panelForm, supportRoleId: e.target.value })}
+                >
+                  <option value="">اختر رتبة...</option>
+                  {guild.roles?.map((role: any) => (
+                    <option key={role.id} value={role.id}>
+                      {role.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium mb-2">صورة الإيمبد الكبيرة (من الأسفل)</label>
+                <input
+                  type="text"
+                  className="input"
+                  placeholder="رابط الصورة (اختياري)"
+                  value={panelForm.embedImage}
+                  onChange={(e) => setPanelForm({ ...panelForm, embedImage: e.target.value })}
+                />
+                {panelForm.embedImage && (
+                  <img src={panelForm.embedImage} alt="preview" className="mt-2 max-h-32 rounded" />
+                )}
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-2">صورة الإيمبد الصغيرة (أعلى اليمين)</label>
+                <input
+                  type="text"
+                  className="input"
+                  placeholder="رابط الصورة (اختياري)"
+                  value={panelForm.embedThumbnail}
+                  onChange={(e) => setPanelForm({ ...panelForm, embedThumbnail: e.target.value })}
+                />
+                {panelForm.embedThumbnail && (
+                  <img src={panelForm.embedThumbnail} alt="preview" className="mt-2 max-h-16 rounded" />
+                )}
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-2">رسالة الترحيب (عند فتح التذكرة)</label>
+                <textarea
+                  className="input min-h-[80px]"
+                  placeholder="الرسالة التي ستظهر عند فتح تذكرة جديدة..."
+                  value={panelForm.welcomeMessage}
+                  onChange={(e) => setPanelForm({ ...panelForm, welcomeMessage: e.target.value })}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-6 pt-6 border-t border-gray-700">
+            <div className="flex justify-between items-center mb-4">
+              <h4 className="font-semibold">أزرار التذاكر *</h4>
+              <button className="btn-secondary text-sm" onClick={addButton}>
+                + إضافة زر
+              </button>
+            </div>
+
+            {panelForm.buttons.length === 0 && (
+              <p className="text-gray-400 text-center py-4">لم تتم إضافة أي أزرار بعد</p>
+            )}
+
+            <div className="space-y-4">
+              {panelForm.buttons.map((btn: any, index: number) => (
+                <div key={btn.id} className="bg-discord-darker p-4 rounded-lg">
+                  <div className="flex justify-between items-center mb-3">
+                    <span className="text-sm font-medium">زر #{index + 1}</span>
+                    <button
+                      className="text-red-400 hover:text-red-300 text-sm"
+                      onClick={() => removeButton(btn.id)}
+                    >
+                      حذف
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-xs text-gray-400 mb-1">اسم الزر</label>
+                      <input
+                        type="text"
+                        className="input text-sm"
+                        placeholder="مثال: دعم فني"
+                        value={btn.label}
+                        onChange={(e) => updateButton(btn.id, "label", e.target.value)}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs text-gray-400 mb-1">إيموجي</label>
+                      <select
+                        className="input text-sm"
+                        value={btn.emoji}
+                        onChange={(e) => updateButton(btn.id, "emoji", e.target.value)}
+                      >
+                        <option value="">بدون إيموجي</option>
+                        {guild.emojis?.map((emoji: any) => (
+                          <option key={emoji.id} value={`<:${emoji.name}:${emoji.id}>`}>
+                            {emoji.name}
+                          </option>
+                        ))}
+                        <option value="🎫">🎫</option>
+                        <option value="💬">💬</option>
+                        <option value="❓">❓</option>
+                        <option value="🛒">🛒</option>
+                        <option value="📝">📝</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs text-gray-400 mb-1">الكاتاجوري</label>
+                      <select
+                        className="input text-sm"
+                        value={btn.categoryId}
+                        onChange={(e) => updateButton(btn.id, "categoryId", e.target.value)}
+                      >
+                        <option value="">اختر كاتاجوري...</option>
+                        {guild.categories?.map((cat: any) => (
+                          <option key={cat.id} value={cat.id}>
+                            {cat.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-6 flex gap-4">
+            <button
+              className="btn-primary flex-1"
+              onClick={savePanel}
+              disabled={saving}
+            >
+              {saving ? "جاري الحفظ..." : "حفظ البانل"}
+            </button>
+            <button
+              className="btn-secondary"
+              onClick={() => setShowPanelForm(false)}
+            >
+              إلغاء
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="space-y-4">
+        <h3 className="font-semibold text-lg">البانلات الحالية</h3>
+        
+        {(!guild.ticketPanels || guild.ticketPanels.length === 0) ? (
+          <div className="card text-center py-8">
+            <p className="text-gray-400">لا توجد بانلات تذاكر حالياً</p>
+            <p className="text-gray-500 text-sm mt-2">أنشئ بانل جديد للبدء</p>
+          </div>
+        ) : (
+          guild.ticketPanels.map((panel: any) => (
+            <div key={panel.id} className="card">
+              <div className="flex justify-between items-start">
+                <div>
+                  <h4 className="font-semibold text-lg">{panel.name}</h4>
+                  <p className="text-gray-400 text-sm">عنوان: {panel.embedTitle}</p>
+                  <p className="text-gray-500 text-xs mt-1">
+                    {panel.buttons?.length || 0} أزرار
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    className="text-red-400 hover:text-red-300 text-sm"
+                    onClick={() => deletePanel(panel.id)}
+                  >
+                    حذف
+                  </button>
+                </div>
+              </div>
+              <div className="mt-4 pt-4 border-t border-gray-700">
+                <p className="text-sm text-gray-400">
+                  لإرسال هذا البانل، استخدم الأمر <code className="bg-discord-darkest px-2 py-0.5 rounded">/panel</code> في السيرفر واختر الروم المطلوب
+                </p>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
     </div>
   );
 }
