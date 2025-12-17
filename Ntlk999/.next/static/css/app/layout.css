@@ -725,26 +725,6 @@ video {
   --tw-text-opacity: 1;
   color: rgb(181 186 193 / var(--tw-text-opacity, 1));
 }
-.toggle{
-  position: relative;
-  display: inline-flex;
-  height: 1.75rem;
-  width: 3.5rem;
-  cursor: pointer;
-  align-items: center;
-  border-radius: 9999px;
-  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
-  transition-duration: 300ms;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-}
-.toggle-active{
-  --tw-bg-opacity: 1;
-  background-color: rgb(67 181 129 / var(--tw-bg-opacity, 1));
-}
-.toggle-inactive{
-  --tw-bg-opacity: 1;
-  background-color: rgb(63 65 71 / var(--tw-bg-opacity, 1));
-}
 .badge-primary{
   display: inline-flex;
   align-items: center;
@@ -803,14 +783,8 @@ video {
 .bottom-1\/4{
   bottom: 25%;
 }
-.left-1{
-  left: 0.25rem;
-}
 .left-1\/2{
   left: 50%;
-}
-.right-1{
-  right: 0.25rem;
 }
 .top-0{
   top: 0px;
@@ -891,6 +865,9 @@ video {
 .h-6{
   height: 1.5rem;
 }
+.h-7{
+  height: 1.75rem;
+}
 .h-72{
   height: 18rem;
 }
@@ -914,6 +891,9 @@ video {
 }
 .w-12{
   width: 3rem;
+}
+.w-14{
+  width: 3.5rem;
 }
 .w-16{
   width: 4rem;
@@ -1134,9 +1114,17 @@ video {
 .bg-discord-blurple\/5{
   background-color: rgb(88 101 242 / 0.05);
 }
+.bg-discord-border{
+  --tw-bg-opacity: 1;
+  background-color: rgb(63 65 71 / var(--tw-bg-opacity, 1));
+}
 .bg-discord-elevated{
   --tw-bg-opacity: 1;
   background-color: rgb(49 51 56 / var(--tw-bg-opacity, 1));
+}
+.bg-discord-green{
+  --tw-bg-opacity: 1;
+  background-color: rgb(67 181 129 / var(--tw-bg-opacity, 1));
 }
 .bg-discord-green\/10{
   background-color: rgb(67 181 129 / 0.1);
@@ -1490,15 +1478,5 @@ body {
   .lg\:grid-cols-3{
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-}
-
-.ltr\:translate-x-7:where([dir="ltr"], [dir="ltr"] *){
-  --tw-translate-x: 1.75rem;
-  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
-}
-
-.rtl\:-translate-x-7:where([dir="rtl"], [dir="rtl"] *){
-  --tw-translate-x: -1.75rem;
-  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
 

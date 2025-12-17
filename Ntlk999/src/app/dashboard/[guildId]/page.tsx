@@ -302,13 +302,16 @@ function CommandCard({ command, roles, channels, onUpdate }: any) {
 function Toggle({ active, onChange }: { active: boolean; onChange: (v: boolean) => void }) {
   return (
     <button
-      className={`toggle ${active ? "toggle-active" : "toggle-inactive"}`}
+      className={`relative inline-flex h-7 w-14 items-center rounded-full cursor-pointer transition-colors duration-300 ${
+        active ? "bg-discord-green" : "bg-discord-border"
+      }`}
       onClick={() => onChange(!active)}
     >
       <span
-        className={`absolute h-5 w-5 rounded-full bg-white transition-all duration-300 shadow-lg ${
-          active ? "ltr:translate-x-7 rtl:-translate-x-7 right-1" : "left-1"
-        }`}
+        className="absolute h-5 w-5 rounded-full bg-white shadow-lg transition-all duration-300"
+        style={{
+          insetInlineStart: active ? "24px" : "2px",
+        }}
       />
     </button>
   );
