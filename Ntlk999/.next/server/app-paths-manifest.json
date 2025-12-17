@@ -1,7 +1,5 @@
 {
   "/page": "app/page.js",
-  "/api/auth/send-code/route": "app/api/auth/send-code/route.js",
-  "/api/auth/verify/route": "app/api/auth/verify/route.js",
   "/dashboard/page": "app/dashboard/page.js",
   "/api/user/guilds/route": "app/api/user/guilds/route.js",
   "/dashboard/[guildId]/page": "app/dashboard/[guildId]/page.js"
